@@ -428,10 +428,18 @@ export default function Home() {
             <em>A thoughtful approach.</em>
           </h2>
           <p>
-            I’m a graphic designer working across branding, print, and digital
-            media. I turn ideas into thoughtful visual identities, memorable
-            promotional designs, and expressive everyday details—with purposeful
-            color, typography, and a clear message.
+            I’m a freelance graphic and digital designer creating thoughtful
+            visuals that help brands communicate clearly and make a lasting
+            impression. My work spans brand identity, print design, social media
+            graphics, and digital interfaces—bringing a consistent creative
+            approach to every touchpoint.
+          </p>
+          <p>
+            I combine purposeful typography, expressive color, and clear visual
+            storytelling to turn ideas into designs that are both distinctive
+            and practical. Whether you’re building a new brand or refreshing an
+            existing one, my focus is on understanding your goals and creating
+            work that reflects your identity and connects with your audience.
           </p>
           <div className="about-focus">
             <span>Branding</span>
@@ -439,7 +447,7 @@ export default function Home() {
             <span>Digital Media</span>
           </div>
           <a className="underlined-link" href="#contact">
-            Let’s create something together <ArrowUpRight size={18} />
+            Let’s bring your next idea to life. <ArrowUpRight size={18} />
           </a>
         </div>
       </section>
