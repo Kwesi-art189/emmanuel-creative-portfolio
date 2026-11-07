@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { projects, categories, getProject } from "./projects";
+import {
+  projects,
+  categories,
+  categoryCounts,
+  filterProjects,
+  groupProjects,
+  getProject,
+} from "./projects";
 import assets from "./assets.json";
 
 describe("Portfolio collection", () => {
@@ -40,5 +47,52 @@ describe("Portfolio collection", () => {
         true
       );
     }
+  });
+  it("organizes every piece under Branding, Print or Digital Media", () => {
+    expect(categories).toEqual([
+      "All work",
+      "Branding",
+      "Print",
+      "Digital Media",
+    ]);
+    expect(categoryCounts["All work"]).toBe(41);
+    expect(
+      categoryCounts.Branding +
+        categoryCounts.Print +
+        categoryCounts["Digital Media"]
+    ).toBe(41);
+    expect(getProject("Tastesphere.pdf").category).toBe("Branding");
+    expect(getProject("BMWFINAL.jpg").category).toBe("Print");
+    expect(getProject("IMG_0740.jpg").category).toBe("Print");
+    expect(getProject("SPOTIFYJPEG.jpeg").category).toBe("Digital Media");
+    expect(getProject("IMG_0745.jpg").category).toBe("Digital Media");
+    expect(getProject("IMG_0746.jpg").category).toBe("Digital Media");
+  });
+  it("previews all three category sections and loads every item without duplicates", () => {
+    const initial = groupProjects(projects, "All work", 9);
+    expect(initial.map(group => group.name)).toEqual([
+      "Branding",
+      "Print",
+      "Digital Media",
+    ]);
+    expect(initial.every(group => group.items.length === 3)).toBe(true);
+    const all = groupProjects(projects, "All work", 300).flatMap(
+      group => group.items
+    );
+    expect(all).toHaveLength(41);
+    expect(new Set(all.map(project => project.filename)).size).toBe(41);
+  });
+  it("filters the selected category and searches retained creative disciplines", () => {
+    expect(
+      filterProjects("Print").every(project => project.category === "Print")
+    ).toBe(true);
+    expect(groupProjects(filterProjects("Print"), "Print", 9)).toHaveLength(1);
+    expect(
+      filterProjects("All work", "music")
+        .map(project => project.filename)
+        .sort()
+    ).toEqual(["IMG_0745.jpg", "IMG_0746.jpg"]);
+    expect(filterProjects("Branding", "Spotify")).toHaveLength(0);
+    expect(filterProjects("All work", "flyers").length).toBeGreaterThan(0);
   });
 });

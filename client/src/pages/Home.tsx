@@ -10,6 +10,9 @@ import {
 } from "lucide-react";
 import {
   categories,
+  categoryCounts,
+  filterProjects,
+  groupProjects,
   getProject,
   projects,
   type Category,
@@ -53,12 +56,14 @@ function ArtworkCard({
       </button>
       <div className="artwork-caption">
         <div>
-          <span className="project-category">{project.category}</span>
-          <h3>
+          <span className="project-category">
+            {project.category} / {project.discipline}
+          </span>
+          <h4>
             <button onClick={() => onOpen(project)}>
               {project.title.replace(/ — /g, " / ")}
             </button>
-          </h3>
+          </h4>
         </div>
         <span className="artwork-number">
           {String(index + 1).padStart(2, "0")}
@@ -76,15 +81,16 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const filtered = useMemo(
-    () =>
-      projects.filter(
-        project =>
-          (category === "All work" || project.category === category) &&
-          `${project.title} ${project.category} ${project.filename}`
-            .toLowerCase()
-            .includes(query.toLowerCase().trim())
-      ),
+    () => filterProjects(category, query),
     [category, query]
+  );
+  const groups = useMemo(
+    () => groupProjects(filtered, category, limit),
+    [filtered, category, limit]
+  );
+  const visibleCount = groups.reduce(
+    (count, group) => count + group.items.length,
+    0
   );
   const shirt = getProject("IMG_0740.jpg");
   const beauty = getProject("anitaspa.jpg");
@@ -215,7 +221,7 @@ export default function Home() {
         </main>
         <div className="hero-bottom page-width">
           <span>
-            BRAND IDENTITY <i /> PRINT & APPAREL <i /> DIGITAL DESIGN
+            BRANDING <i /> PRINT <i /> DIGITAL MEDIA
           </span>
           <a href="#work">
             SCROLL TO DISCOVER <ArrowDown size={14} />
@@ -259,10 +265,11 @@ export default function Home() {
                   category === item ? "category-tab active" : "category-tab"
                 }
                 aria-pressed={category === item}
+                aria-controls="portfolio-collection"
                 onClick={() => chooseCategory(item)}
               >
                 {item}
-                {item === "All work" && <sup>{projects.length}</sup>}
+                <sup>{categoryCounts[item]}</sup>
               </button>
             ))}
           </div>
@@ -302,17 +309,37 @@ export default function Home() {
           </div>
         )}
         <p className="sr-only" aria-live="polite">
-          Showing {Math.min(limit, filtered.length)} of {filtered.length}{" "}
-          projects
+          Showing {visibleCount} of {filtered.length} projects
         </p>
-        <div className="portfolio-grid">
-          {filtered.slice(0, limit).map((project, index) => (
-            <ArtworkCard
-              key={project.filename}
-              project={project}
-              onOpen={setSelected}
-              index={index}
-            />
+        <div id="portfolio-collection">
+          {groups.map(group => (
+            <section
+              key={group.name}
+              className="portfolio-group"
+              aria-labelledby={`category-${group.id}`}
+            >
+              <div className="portfolio-group-heading">
+                <div>
+                  <h3 id={`category-${group.id}`}>
+                    {group.name} <span>({group.total})</span>
+                  </h3>
+                  <p>{group.description}</p>
+                </div>
+                <span className="group-progress">
+                  {group.items.length} of {group.total} pieces
+                </span>
+              </div>
+              <div className="portfolio-grid">
+                {group.items.map((project, index) => (
+                  <ArtworkCard
+                    key={project.filename}
+                    project={project}
+                    onOpen={setSelected}
+                    index={index}
+                  />
+                ))}
+              </div>
+            </section>
           ))}
         </div>
         {!filtered.length && (
@@ -330,7 +357,7 @@ export default function Home() {
             </button>
           </div>
         )}
-        {filtered.length > limit && (
+        {filtered.length > visibleCount && (
           <div className="load-more">
             <span>THERE’S MORE TO THE STORY</span>
             <button
@@ -340,7 +367,7 @@ export default function Home() {
               View more work <ChevronDown size={18} />
             </button>
             <p>
-              {Math.min(limit, filtered.length)} of {filtered.length} pieces
+              {visibleCount} of {filtered.length} pieces
             </p>
           </div>
         )}

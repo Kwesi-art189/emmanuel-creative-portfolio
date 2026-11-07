@@ -2,6 +2,8 @@
 
 A responsive wine-and-white graphic-design portfolio showcasing all 41 supplied creative files. The collection includes brand identities, flyers, print and apparel, digital design, SVG artwork, converted JPEG XL previews, and the TasteSphere PDF brand book.
 
+The gallery is organized into **Branding (4 pieces)**, **Print (27 pieces)**, and **Digital Media (10 pieces)**. All work shows labeled sections with category descriptions and counts. Visitors can filter a category, search both titles and creative disciplines, and load more work without losing the category organization. Music-cover artwork is categorized under Digital Media.
+
 ## Run and build
 
 The project uses React, TypeScript, Vite, and the pinned pnpm 10.18.0 package manager. Run `pnpm install --frozen-lockfile`, then `pnpm dev:static` for local development. The site listens on port 3000. Run `pnpm check` for TypeScript checks and `pnpm exec vitest run client/src/data/projects.test.ts` for collection checks. `pnpm build:static` produces `dist/public`, including meaningful prerendered portfolio content in the initial HTML.

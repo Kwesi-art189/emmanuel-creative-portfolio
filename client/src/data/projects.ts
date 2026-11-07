@@ -1,7 +1,8 @@
 import assets from "./assets.json";
 
-export type Category =
-  | "All work"
+export type WorkCategory = "Branding" | "Print" | "Digital Media";
+export type Category = "All work" | WorkCategory;
+type Discipline =
   | "Brand identity"
   | "Flyers & posters"
   | "Print & apparel"
@@ -10,7 +11,8 @@ export type MediaType = "image" | "svg" | "jxl" | "pdf";
 export interface Project {
   filename: string;
   title: string;
-  category: Category;
+  category: WorkCategory;
+  discipline: string;
   description: string;
   thumb: string;
   src: string;
@@ -22,13 +24,54 @@ export interface Project {
 }
 export const categories: Category[] = [
   "All work",
-  "Brand identity",
-  "Flyers & posters",
-  "Print & apparel",
-  "Digital design",
+  "Branding",
+  "Print",
+  "Digital Media",
 ];
 
-type Info = [string, Category, string, string?];
+export const categoryDetails: Record<
+  WorkCategory,
+  { id: string; description: string }
+> = {
+  Branding: {
+    id: "branding",
+    description:
+      "Logos, brand books, visual identities, and branded packaging.",
+  },
+  Print: {
+    id: "print",
+    description:
+      "Flyers, posters, invitations, business cards, banners, and apparel.",
+  },
+  "Digital Media": {
+    id: "digital-media",
+    description:
+      "Social campaigns, interface studies, and music-cover artwork.",
+  },
+};
+
+const categoryByDiscipline: Record<Discipline, WorkCategory> = {
+  "Brand identity": "Branding",
+  "Flyers & posters": "Print",
+  "Print & apparel": "Print",
+  "Digital design": "Digital Media",
+};
+
+const categoryOverrides: Record<
+  string,
+  { category: WorkCategory; discipline: string }
+> = {
+  "IMG_0745.jpg": {
+    category: "Digital Media",
+    discipline: "Music & cover artwork",
+  },
+  "IMG_0746.jpg": {
+    category: "Digital Media",
+    discipline: "Music & cover artwork",
+  },
+};
+
+type Info = [string, Discipline, string, string?];
 const info: Record<string, Info> = {
   "Tastesphere.pdf": [
     "TasteSphere — Brand identity",
@@ -291,16 +334,20 @@ const featuredOrder = [
 ];
 export const projects: Project[] = assets
   .map(asset => {
-    const [title, category, description, background] = info[asset.filename] ?? [
+    const [title, discipline, description, background] = info[
+      asset.filename
+    ] ?? [
       asset.filename.replace(/\.[^.]+$/, ""),
       "Digital design",
       "Creative artwork from the supplied portfolio.",
     ];
+    const override = categoryOverrides[asset.filename];
     return {
       ...asset,
       media: asset.media as MediaType,
       title,
-      category,
+      category: override?.category ?? categoryByDiscipline[discipline],
+      discipline: override?.discipline ?? discipline,
       description,
       background: background ?? "#eee8e4",
     };
@@ -313,3 +360,43 @@ export const projects: Project[] = assets
 
 export const getProject = (filename: string) =>
   projects.find(project => project.filename === filename)!;
+
+export const categoryCounts: Record<Category, number> = {
+  "All work": projects.length,
+  Branding: projects.filter(project => project.category === "Branding").length,
+  Print: projects.filter(project => project.category === "Print").length,
+  "Digital Media": projects.filter(
+    project => project.category === "Digital Media"
+  ).length,
+};
+
+export function filterProjects(category: Category, query = "") {
+  const search = query.toLowerCase().trim();
+  return projects.filter(
+    project =>
+      (category === "All work" || project.category === category) &&
+      `${project.title} ${project.category} ${project.discipline} ${project.filename}`
+        .toLowerCase()
+        .includes(search)
+  );
+}
+
+export function groupProjects(
+  items: Project[],
+  category: Category,
+  limit: number
+) {
+  const perGroup =
+    category === "All work" ? Math.max(3, Math.floor(limit / 3)) : limit;
+  return (categories.filter(item => item !== "All work") as WorkCategory[])
+    .map(name => {
+      const matching = items.filter(project => project.category === name);
+      return {
+        name,
+        ...categoryDetails[name],
+        total: matching.length,
+        items: matching.slice(0, perGroup),
+      };
+    })
+    .filter(group => group.total > 0);
+}

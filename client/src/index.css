@@ -466,6 +466,43 @@ svg {
   color: var(--wine);
   outline: none;
 }
+.portfolio-group + .portfolio-group {
+  margin-top: 52px;
+}
+.portfolio-group-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 23px;
+}
+.portfolio-group-heading h3 {
+  margin: 0;
+  color: var(--wine);
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+.portfolio-group-heading h3 span {
+  font-family: "Manrope", sans-serif;
+  font-size: 10px;
+  color: var(--muted);
+  vertical-align: middle;
+  margin-left: 7px;
+}
+.portfolio-group-heading p {
+  margin-top: 9px;
+  font-size: 10px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.group-progress {
+  white-space: nowrap;
+  font-size: 9px;
+  color: var(--muted);
+  padding-top: 10px;
+}
 .portfolio-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -528,13 +565,14 @@ svg {
   color: var(--muted);
   margin-bottom: 7px;
 }
-.artwork-caption h3 {
+.artwork-caption h4 {
+  margin: 0;
   font-weight: 550;
   font-size: 12px;
   line-height: 1.55;
   letter-spacing: -0.15px;
 }
-.artwork-caption h3 button {
+.artwork-caption h4 button {
   text-align: left;
   padding: 0;
 }
@@ -1130,7 +1168,7 @@ svg {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 30px 20px;
   }
-  .artwork-caption h3 {
+  .artwork-caption h4 {
     font-size: 11px;
   }
   .brand-book-inner {
@@ -1385,7 +1423,7 @@ svg {
   .artwork-caption {
     padding-top: 14px;
   }
-  .artwork-caption h3 {
+  .artwork-caption h4 {
     font-size: 12px;
   }
   .project-category {
@@ -1639,4 +1677,28 @@ svg {
   line-height: 1.8;
   max-width: 400px;
   color: #e4ccd5;
+}
+
+@media (max-width: 560px) {
+  .portfolio-group + .portfolio-group {
+    margin-top: 37px;
+  }
+  .portfolio-group-heading {
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 19px;
+  }
+  .portfolio-group-heading h3 {
+    font-size: 30px;
+  }
+  .portfolio-group-heading p {
+    font-size: 9px;
+  }
+  .group-progress {
+    padding-top: 0;
+    font-size: 8px;
+  }
+  .project-category {
+    line-height: 1.7;
+  }
 }
