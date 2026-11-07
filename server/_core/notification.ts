@@ -8,6 +8,7 @@ export type NotificationPayload = {
 
 const TITLE_MAX_LENGTH = 1200;
 const CONTENT_MAX_LENGTH = 20000;
+const REQUEST_TIMEOUT_MS = 10000;
 
 const trimValue = (value: string): string => value.trim();
 const isNonEmptyString = (value: unknown): value is string =>
@@ -60,7 +61,7 @@ const validatePayload = (input: NotificationPayload): NotificationPayload => {
 /**
  * Dispatches a project-owner notification through the Manus Notification Service.
  * Returns `true` if the request was accepted, `false` when the upstream service
- * cannot be reached (callers can fall back to email/slack). Validation errors
+ * fails, rejects the notification, or times out. Validation errors
  * bubble up as TRPC errors so callers can fix the payload.
  */
 export async function notifyOwner(
@@ -82,9 +83,11 @@ export async function notifyOwner(
     });
   }
 
-  const endpoint = buildEndpointUrl(ENV.forgeApiUrl);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
   try {
+    const endpoint = buildEndpointUrl(ENV.forgeApiUrl);
     const response = await fetch(endpoint, {
       method: "POST",
       headers: {
@@ -94,21 +97,36 @@ export async function notifyOwner(
         "connect-protocol-version": "1",
       },
       body: JSON.stringify({ title, content }),
+      signal: controller.signal,
     });
 
     if (!response.ok) {
-      const detail = await response.text().catch(() => "");
-      console.warn(
-        `[Notification] Failed to notify owner (${response.status} ${response.statusText})${
-          detail ? `: ${detail}` : ""
-        }`
-      );
+      // Never log response bodies: upstream errors can echo contact details.
+      console.warn(`[Notification] Request rejected (HTTP ${response.status}).`);
       return false;
     }
 
+    // Connect can report an error in an HTTP-200 JSON envelope. An empty 2xx
+    // response is also accepted; a non-JSON body is not a valid RPC response.
+    const text = await response.text();
+    if (text.trim()) {
+      const body: unknown = JSON.parse(text);
+      if (
+        typeof body === "object" &&
+        body !== null &&
+        "error" in body &&
+        body.error != null
+      ) {
+        console.warn("[Notification] Service rejected the notification.");
+        return false;
+      }
+    }
+
     return true;
-  } catch (error) {
-    console.warn("[Notification] Error calling notification service:", error);
+  } catch {
+    console.warn("[Notification] Service call failed or timed out.");
     return false;
+  } finally {
+    clearTimeout(timeout);
   }
 }

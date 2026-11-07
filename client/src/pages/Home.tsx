@@ -19,6 +19,7 @@ import {
   type Project,
 } from "@/data/projects";
 import ProjectViewer from "@/components/portfolio/ProjectViewer";
+import ContactForm from "@/components/portfolio/ContactForm";
 
 const icon = "/manus-storage/async-images/i5mCFypMpmz4yXsAqvL0Yw/image-1.webp";
 
@@ -133,14 +134,14 @@ export default function Home() {
               Selected work <span>({projects.length})</span>
             </a>
             <a href="#about" onClick={() => setMenuOpen(false)}>
-              The approach
+              About Me
             </a>
             <a
               className="nav-cta"
-              href="#brand-book"
+              href="#contact"
               onClick={() => setMenuOpen(false)}
             >
-              Inside a project <ArrowUpRight size={16} />
+              Let’s talk <ArrowUpRight size={16} />
             </a>
           </nav>
           <button
@@ -411,39 +412,39 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="about-section page-width" id="about">
+      <section
+        className="about-section page-width"
+        id="about"
+        aria-labelledby="about-heading"
+      >
         <div className="about-label">
-          <span className="eyebrow">03 / THE APPROACH</span>
+          <span className="eyebrow">03 / ABOUT ME</span>
           <img src={icon} alt="" className="about-mark" loading="lazy" />
         </div>
         <div className="about-main">
-          <h2>
-            Thoughtful by design.
+          <h2 id="about-heading">
+            A creative eye.
             <br />
-            <em>Expressive by nature.</em>
+            <em>A thoughtful approach.</em>
           </h2>
           <p>
-            I work across brand identity, promotional design, print, and digital
-            visuals. My work brings together considered typography, purposeful
-            color, and a clear message—whether it’s a full identity or a single
-            piece that needs to stand out.
+            I’m a graphic designer working across branding, print, and digital
+            media. I turn ideas into thoughtful visual identities, memorable
+            promotional designs, and expressive everyday details—with purposeful
+            color, typography, and a clear message.
           </p>
-          <div className="disciplines">
-            <span>
-              01 <strong>Brand identity</strong>
-              <small>Logos, brand books & visual systems</small>
-            </span>
-            <span>
-              02 <strong>Visual communication</strong>
-              <small>Campaigns, flyers & music artwork</small>
-            </span>
-            <span>
-              03 <strong>Design in the real world</strong>
-              <small>Packaging, print & apparel</small>
-            </span>
+          <div className="about-focus">
+            <span>Branding</span>
+            <span>Print</span>
+            <span>Digital Media</span>
           </div>
+          <a className="underlined-link" href="#contact">
+            Let’s create something together <ArrowUpRight size={18} />
+          </a>
         </div>
       </section>
+
+      <ContactForm />
 
       <footer className="site-footer">
         <div className="footer-top page-width">
@@ -455,9 +456,9 @@ export default function Home() {
               <em>impression.</em>
             </h2>
             <a
-              href="#work"
+              href="#contact"
               className="footer-circle"
-              aria-label="Explore the portfolio collection"
+              aria-label="Contact the designer"
             >
               <ArrowUpRight size={35} />
             </a>
