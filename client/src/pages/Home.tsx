@@ -1,25 +1,464 @@
-import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
-import { Streamdown } from 'streamdown';
+import { useMemo, useState } from "react";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  ChevronDown,
+  Menu,
+  Search,
+  X,
+} from "lucide-react";
+import {
+  categories,
+  getProject,
+  projects,
+  type Category,
+  type Project,
+} from "@/data/projects";
+import ProjectViewer from "@/components/portfolio/ProjectViewer";
 
-/**
- * All content in this page are only for example, replace with your own feature implementation
- * When building pages, remember your instructions in Frontend Workflow, Frontend Best Practices, Design Guide and Common Pitfalls
- */
+const icon = "/manus-storage/async-images/i5mCFypMpmz4yXsAqvL0Yw/image-1.webp";
+
+function ArtworkCard({
+  project,
+  onOpen,
+  index,
+}: {
+  project: Project;
+  onOpen: (project: Project) => void;
+  index: number;
+}) {
+  return (
+    <article className="artwork-card">
+      <button
+        className="artwork-image"
+        style={{ backgroundColor: project.background }}
+        onClick={() => onOpen(project)}
+        aria-label={`View ${project.title}`}
+      >
+        <img
+          src={project.thumb}
+          alt={project.title}
+          loading="lazy"
+          decoding="async"
+          width={project.width}
+          height={project.height}
+        />
+        {project.media === "pdf" && (
+          <span className="media-badge">BRAND BOOK · PDF</span>
+        )}
+        <span className="artwork-open" aria-hidden="true">
+          <ArrowUpRight size={22} />
+        </span>
+      </button>
+      <div className="artwork-caption">
+        <div>
+          <span className="project-category">{project.category}</span>
+          <h3>
+            <button onClick={() => onOpen(project)}>
+              {project.title.replace(/ — /g, " / ")}
+            </button>
+          </h3>
+        </div>
+        <span className="artwork-number">
+          {String(index + 1).padStart(2, "0")}
+        </span>
+      </div>
+    </article>
+  );
+}
+
 export default function Home() {
-  // If theme is switchable in App.tsx, we can implement theme toggling like this:
-  // const { theme, toggleTheme } = useTheme();
+  const [category, setCategory] = useState<Category>("All work");
+  const [query, setQuery] = useState("");
+  const [limit, setLimit] = useState(9);
+  const [selected, setSelected] = useState<Project | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const filtered = useMemo(
+    () =>
+      projects.filter(
+        project =>
+          (category === "All work" || project.category === category) &&
+          `${project.title} ${project.category} ${project.filename}`
+            .toLowerCase()
+            .includes(query.toLowerCase().trim())
+      ),
+    [category, query]
+  );
+  const shirt = getProject("IMG_0740.jpg");
+  const beauty = getProject("anitaspa.jpg");
+  const taste = getProject("Tastesphere.pdf");
+
+  const chooseCategory = (next: Category) => {
+    setCategory(next);
+    setLimit(9);
+  };
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <main>
-        {/* Example: lucide-react for icons */}
-        <Loader2 className="animate-spin" />
-        Example Page
-        {/* Example: Streamdown for markdown rendering */}
-        <Streamdown>Any **markdown** content</Streamdown>
-        <Button variant="default">Example Button</Button>
-      </main>
-    </div>
+    <>
+      <a className="skip-link" href="#work">
+        Skip to portfolio
+      </a>
+      <section className="intro" id="top">
+        <header className="site-header page-width">
+          <a
+            className="wordmark"
+            href="#top"
+            aria-label="Creative Portfolio home"
+          >
+            <span className="wordmark-symbol" aria-hidden="true">
+              ✳
+            </span>
+            <span>
+              CREATIVE<span className="wordmark-bottom">PORTFOLIO</span>
+            </span>
+          </a>
+          <nav
+            id="mobile-menu"
+            className={menuOpen ? "main-nav is-open" : "main-nav"}
+            aria-label="Main navigation"
+          >
+            <a
+              className="nav-work"
+              href="#work"
+              onClick={() => setMenuOpen(false)}
+            >
+              Selected work <span>({projects.length})</span>
+            </a>
+            <a href="#about" onClick={() => setMenuOpen(false)}>
+              The approach
+            </a>
+            <a
+              className="nav-cta"
+              href="#brand-book"
+              onClick={() => setMenuOpen(false)}
+            >
+              Inside a project <ArrowUpRight size={16} />
+            </a>
+          </nav>
+          <button
+            className="menu-toggle"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? <X /> : <Menu />}
+          </button>
+        </header>
+        <main className="hero page-width">
+          <div className="hero-copy">
+            <span className="eyebrow hero-eyebrow">
+              <span className="tiny-line" /> A COLLECTION OF CREATIVE WORK
+            </span>
+            <h1>
+              Design that
+              <br />
+              makes its
+              <br />
+              <em>mark.</em>
+              <span className="hero-star" aria-hidden="true">
+                ✳
+              </span>
+            </h1>
+            <p>
+              From the first idea to the final detail.
+              <br />
+              Brand identities, striking visuals, and designs
+              <br className="desktop-break" /> that turn a little attention into
+              a lasting impression.
+            </p>
+            <a className="primary-button" href="#work">
+              Explore my work <ArrowDown size={18} />
+            </a>
+          </div>
+          <div className="hero-art" aria-label="Featured portfolio artwork">
+            <span className="hero-art-label">A FEW SELECTED PIECES</span>
+            <button
+              className="hero-piece hero-shirt"
+              onClick={() => setSelected(shirt)}
+              aria-label="View food-brand apparel project"
+            >
+              <img
+                src={shirt?.thumb}
+                alt="Wine-colored food-brand T-shirt design on a yellow background"
+                fetchPriority="high"
+              />
+              <span>
+                BRAND IN THE EVERYDAY <ArrowUpRight size={15} />
+              </span>
+            </button>
+            <button
+              className="hero-piece hero-beauty"
+              onClick={() => setSelected(beauty)}
+              aria-label="View beauty campaign"
+            >
+              <img
+                src={beauty?.thumb}
+                alt="Beauty and spa campaign flyer"
+                fetchPriority="high"
+              />
+              <span>
+                A SOFTER SIDE OF DESIGN <ArrowUpRight size={15} />
+              </span>
+            </button>
+            <span className="hero-art-note">
+              Different stories.
+              <br />
+              <em>One creative eye.</em>
+            </span>
+            <span className="hero-doodle" aria-hidden="true">
+              ↳
+            </span>
+          </div>
+        </main>
+        <div className="hero-bottom page-width">
+          <span>
+            BRAND IDENTITY <i /> PRINT & APPAREL <i /> DIGITAL DESIGN
+          </span>
+          <a href="#work">
+            SCROLL TO DISCOVER <ArrowDown size={14} />
+          </a>
+        </div>
+      </section>
+
+      <section
+        className="work-section page-width"
+        id="work"
+        aria-labelledby="work-heading"
+      >
+        <div className="section-heading">
+          <div>
+            <span className="eyebrow">01 / THE COLLECTION</span>
+            <h2 id="work-heading">
+              Ideas, brought
+              <br />
+              <em>to life.</em>
+            </h2>
+          </div>
+          <div className="section-intro">
+            <p>
+              A selection of identities, campaigns, and
+              <br className="desktop-break" /> everyday things made a little
+              more memorable.
+            </p>
+            <span>{projects.length} PIECES. MANY POSSIBILITIES.</span>
+          </div>
+        </div>
+        <div className="gallery-toolbar">
+          <div
+            className="category-tabs"
+            role="group"
+            aria-label="Filter work by category"
+          >
+            {categories.map(item => (
+              <button
+                key={item}
+                className={
+                  category === item ? "category-tab active" : "category-tab"
+                }
+                aria-pressed={category === item}
+                onClick={() => chooseCategory(item)}
+              >
+                {item}
+                {item === "All work" && <sup>{projects.length}</sup>}
+              </button>
+            ))}
+          </div>
+          <button
+            className={`search-toggle ${searchOpen ? "active" : ""}`}
+            aria-label={searchOpen ? "Hide search" : "Search portfolio"}
+            aria-expanded={searchOpen}
+            onClick={() => {
+              setSearchOpen(!searchOpen);
+              if (searchOpen) setQuery("");
+            }}
+          >
+            <Search size={19} />
+          </button>
+        </div>
+        {searchOpen && (
+          <div className="search-field">
+            <Search size={18} />
+            <input
+              autoFocus
+              type="search"
+              value={query}
+              placeholder="Search projects, brands, or filenames…"
+              aria-label="Search portfolio projects"
+              onChange={event => {
+                setQuery(event.target.value);
+                setLimit(9);
+              }}
+            />
+            <button
+              aria-label="Clear search"
+              className="icon-button"
+              onClick={() => setQuery("")}
+            >
+              <X size={18} />
+            </button>
+          </div>
+        )}
+        <p className="sr-only" aria-live="polite">
+          Showing {Math.min(limit, filtered.length)} of {filtered.length}{" "}
+          projects
+        </p>
+        <div className="portfolio-grid">
+          {filtered.slice(0, limit).map((project, index) => (
+            <ArtworkCard
+              key={project.filename}
+              project={project}
+              onOpen={setSelected}
+              index={index}
+            />
+          ))}
+        </div>
+        {!filtered.length && (
+          <div className="empty-state">
+            <h3>No matching pieces.</h3>
+            <p>Try another search or explore the full collection.</p>
+            <button
+              className="outline-button"
+              onClick={() => {
+                setQuery("");
+                chooseCategory("All work");
+              }}
+            >
+              See all work <ArrowRight size={17} />
+            </button>
+          </div>
+        )}
+        {filtered.length > limit && (
+          <div className="load-more">
+            <span>THERE’S MORE TO THE STORY</span>
+            <button
+              className="outline-button"
+              onClick={() => setLimit(limit + 12)}
+            >
+              View more work <ChevronDown size={18} />
+            </button>
+            <p>
+              {Math.min(limit, filtered.length)} of {filtered.length} pieces
+            </p>
+          </div>
+        )}
+      </section>
+
+      <section className="brand-book-section" id="brand-book">
+        <div className="brand-book-inner page-width">
+          <button
+            className="brand-book-art"
+            onClick={() => setSelected(taste)}
+            aria-label="View TasteSphere brand identity PDF"
+          >
+            <img
+              src={taste?.thumb}
+              alt="TasteSphere brand identity document cover"
+              loading="lazy"
+            />
+            <span className="brand-book-file">
+              17 PAGES / BRAND IDENTITY <ArrowUpRight size={19} />
+            </span>
+          </button>
+          <div className="brand-book-copy">
+            <span className="eyebrow">02 / BEYOND THE LOGO</span>
+            <h2>
+              A whole world.
+              <br />
+              <em>Not just a mark.</em>
+            </h2>
+            <p>
+              TasteSphere brings the warmth of home-inspired food into a
+              complete visual language. A look inside the logo, colors,
+              typography, patterns, and the details that bring a brand together.
+            </p>
+            <button
+              className="underlined-link"
+              onClick={() => setSelected(taste)}
+            >
+              Explore the brand book <ArrowUpRight size={19} />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section className="about-section page-width" id="about">
+        <div className="about-label">
+          <span className="eyebrow">03 / THE APPROACH</span>
+          <img src={icon} alt="" className="about-mark" loading="lazy" />
+        </div>
+        <div className="about-main">
+          <h2>
+            Thoughtful by design.
+            <br />
+            <em>Expressive by nature.</em>
+          </h2>
+          <p>
+            I work across brand identity, promotional design, print, and digital
+            visuals. My work brings together considered typography, purposeful
+            color, and a clear message—whether it’s a full identity or a single
+            piece that needs to stand out.
+          </p>
+          <div className="disciplines">
+            <span>
+              01 <strong>Brand identity</strong>
+              <small>Logos, brand books & visual systems</small>
+            </span>
+            <span>
+              02 <strong>Visual communication</strong>
+              <small>Campaigns, flyers & music artwork</small>
+            </span>
+            <span>
+              03 <strong>Design in the real world</strong>
+              <small>Packaging, print & apparel</small>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <footer className="site-footer">
+        <div className="footer-top page-width">
+          <span className="eyebrow">GOOD IDEAS DESERVE GOOD DESIGN.</span>
+          <div>
+            <h2>
+              Make an
+              <br />
+              <em>impression.</em>
+            </h2>
+            <a
+              href="#work"
+              className="footer-circle"
+              aria-label="Explore the portfolio collection"
+            >
+              <ArrowUpRight size={35} />
+            </a>
+          </div>
+        </div>
+        <div className="footer-bottom page-width">
+          <a className="wordmark footer-wordmark" href="#top">
+            <span className="wordmark-symbol" aria-hidden="true">
+              ✳
+            </span>
+            <span>
+              CREATIVE<span className="wordmark-bottom">PORTFOLIO</span>
+            </span>
+          </a>
+          <span>CREATIVE DESIGN PORTFOLIO</span>
+          <a href="#top">
+            Back to top <ArrowUpRight size={15} />
+          </a>
+        </div>
+      </footer>
+      <ProjectViewer
+        project={selected}
+        projects={
+          filtered.length && filtered.includes(selected!) ? filtered : projects
+        }
+        onClose={() => setSelected(null)}
+        onChange={setSelected}
+      />
+    </>
   );
 }
