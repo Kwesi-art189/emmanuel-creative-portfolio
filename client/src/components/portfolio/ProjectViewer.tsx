@@ -24,7 +24,6 @@ export default function ProjectViewer({
   onChange,
 }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const artworkRegion = useRef<HTMLDivElement>(null);
   const [zoomed, setZoomed] = useState(false);
   const [failed, setFailed] = useState(false);
   const index = project
@@ -46,10 +45,6 @@ export default function ProjectViewer({
     };
   }, [project]);
 
-  useEffect(() => {
-    if (zoomed) artworkRegion.current?.focus({ preventScroll: true });
-  }, [zoomed]);
-
   const change = (direction: number) => {
     if (projects.length)
       onChange(
@@ -64,7 +59,6 @@ export default function ProjectViewer({
       onCancel={onClose}
       aria-labelledby="viewer-title"
       onKeyDown={event => {
-        if (zoomed) return;
         if (event.key === "ArrowLeft") {
           event.preventDefault();
           change(-1);
@@ -94,16 +88,8 @@ export default function ProjectViewer({
             </button>
           </header>
           <div
-            ref={artworkRegion}
             className={`viewer-art ${zoomed ? "is-zoomed" : ""}`}
             style={{ background: project.background }}
-            tabIndex={zoomed ? 0 : undefined}
-            role={zoomed ? "region" : undefined}
-            aria-label={
-              zoomed
-                ? "Zoomed artwork. Scroll or use arrow keys to inspect."
-                : undefined
-            }
           >
             {project.media === "pdf" ? (
               <div className="pdf-view">
@@ -166,7 +152,6 @@ export default function ProjectViewer({
               {project.media !== "pdf" && (
                 <button
                   className="text-button"
-                  aria-label={zoomed ? "Fit artwork" : "Zoom in"}
                   onClick={() => setZoomed(!zoomed)}
                 >
                   {zoomed ? <ZoomOut size={17} /> : <ZoomIn size={17} />}
