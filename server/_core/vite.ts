@@ -33,18 +33,7 @@ export async function setupVite(app: Express, server: Server) {
       );
 
       // always reload the index.html file from disk incase it changes
-      const isBusiness = /^\/29-eleven\/?$/.test(url.split("?")[0]);
-      const selectedTemplate = isBusiness
-        ? path.join(path.dirname(clientTemplate), "business.html")
-        : clientTemplate;
-      let template = await fs.promises.readFile(selectedTemplate, "utf-8");
-      if (isBusiness) {
-        const { render } = await vite.ssrLoadModule("/src/entry-server.tsx");
-        template = template.replace(
-          '<div id="root"></div>',
-          `<div id="root">${render("/29-eleven")}</div>`
-        );
-      }
+      let template = await fs.promises.readFile(clientTemplate, "utf-8");
       template = template.replace(
         `src="/src/main.tsx"`,
         `src="/src/main.tsx?v=${nanoid()}"`
