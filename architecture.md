@@ -1,0 +1,23 @@
+# Emmanuel Creative Portfolio architecture
+
+## Existing application
+React 19 + TypeScript + wouter in `client/src`, Vite frontend bundling, Express in `server/_core/index.ts`, pnpm 10.18.0 and Vitest. `Home.tsx` owns the existing portfolio, with project data in `client/src/data/projects.ts`, accessible artwork viewer and contact components. Keep the working `/api/contact`, health, platform configuration, OAuth and tRPC paths unchanged. No database is enabled or required by this request.
+
+## Retained design
+Use the existing editorial portfolio style: wine `#571929`, white and soft paper surfaces, quiet borders, Cormorant Garamond display headings and Manrope UI. Reuse the recognizable portfolio wordmark, generous whitespace, numbered section labels and restrained arrow/icon accents. The transcription page is a practical creative tool, not a replacement landing page. Use a wine header, a clear introduction, separate audio-input and transcript work areas, and scoped `.transcribe-*` styles in a dedicated stylesheet. Keep readable text and generously sized controls on narrow screens; respect reduced-motion preferences. No new decorative image assets are needed.
+
+## Transcription
+- Add `/transcribe` to the app router and a navigation link in Home, leaving gallery, biography and contact content intact.
+- Client-only `MediaRecorder` / `getUserMedia` uses supported webm, mp4 or ogg recording MIME types. Handle permission rejection and unsupported contexts; stop tracks on completion/unmount, bound recording to five minutes and 25 MiB, and revoke object URLs. Existing file upload remains available. Explicit submission avoids unexpected processing.
+- `shared/transcription.ts` holds browser-safe limits, upload validation, timestamps and transcript response types; no credentials.
+- New `server/transcription.ts` registers `POST /api/transcribe` before general body parsers. Accept raw audio bytes with `Content-Type` and URI-encoded `X-Audio-Filename`; avoid multipart dependencies, arbitrary URL downloads/SSRF, persistent audio storage and public object URLs. Convert validated bytes to native multipart FormData server-side.
+- Server uses `${MANUS_API_URL}/v1/audio/transcriptions`, server-only Bearer `MANUS_API_KEY`, exact model `scribe_v2`, and `response_format=verbose_json`; no Whisper prompt or fallback. Optional ISO language is not exposed initially (auto detection). Return validated text, duration, language, segments and words, with private/no-store headers.
+- Enforce a 25 MiB request ceiling, strict supported-extension/MIME pairing and nonempty content. Apply per-client throttling, bounded global admissions and concurrency, reject obvious cross-site requests, timeout upstream below the approximately 125-second gateway ceiling, and do not automatically retry chargeable requests. In-memory limits are per process and are basic abuse mitigation, not distributed quotas.
+
+## Serving and tests
+The frontend and backend are deployed separately through configured static + container path splitting (`/api/*` server; `/transcribe` server; catch-all static). The prerender pipeline produces `dist/public/transcribe/index.html` with route-specific initial HTML/metadata, while preserving root rendering. The dedicated page rule serves that exact prerendered file through the existing container instead of depending on static directory fallback. Development and container serving recognize `/transcribe` separately. Keep `client/public/manus-routes.json` synchronized. Backend tests use real Express requests and mock only external fetch; client helper tests validate format/limit/time rules. A short real audio request verifies native model integration. Typecheck and production build cover integration. The platform-managed `web` dev command listens on port 3000; do not start a competing service.
+
+Anonymous admissions are bounded per process: three attempts per direct client address and twenty globally per ten minutes; one active request per direct client and two globally. Do not trust unverified forwarded IP headers; clients behind a shared proxy can share a limit. This conservative behavior is basic abuse mitigation, not a distributed quota. Validation also checks common container signatures before any chargeable service request.
+
+## Code ownership for parallel implementation
+A backend subagent may own only `server/transcription.ts`, `server/transcription.test.ts`, `shared/transcription.ts`, and `shared/transcription.test.ts`. Parent owns route registration, all frontend UI, navigation, page rendering/metadata, and project documentation. Shared contract and limits above are agreed before delegation.

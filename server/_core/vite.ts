@@ -5,6 +5,7 @@ import { nanoid } from "nanoid";
 import path from "path";
 import { createServer as createViteServer } from "vite";
 import viteConfig from "../../vite.config";
+import { applyPageMetadata } from "../../shared/pageMetadata";
 
 export async function setupVite(app: Express, server: Server) {
   const serverOptions = {
@@ -38,6 +39,14 @@ export async function setupVite(app: Express, server: Server) {
         `src="/src/main.tsx"`,
         `src="/src/main.tsx?v=${nanoid()}"`
       );
+      const route = new URL(url, "http://localhost").pathname.replace(/\/$/, "") || "/";
+      if (route === "/" || route === "/transcribe") {
+        const { render } = await vite.ssrLoadModule("/src/entry-server.tsx");
+        template = applyPageMetadata(template, route).replace(
+          '<div id="root"></div>',
+          `<div id="root">${render(route)}</div>`
+        );
+      }
       const page = await vite.transformIndexHtml(url, template);
       res.status(200).set({ "Content-Type": "text/html" }).end(page);
     } catch (e) {
@@ -58,6 +67,9 @@ export function serveStatic(app: Express) {
     );
   }
 
+  app.get("/transcribe", (_req, res) => {
+    res.sendFile(path.resolve(distPath, "transcribe", "index.html"));
+  });
   app.use(express.static(distPath));
 
   // the app's not-found page keeps a real 404 status for crawlers

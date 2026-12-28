@@ -2,12 +2,14 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import NotFound from "./pages/NotFound";
 import Home from "./pages/Home";
+import Transcribe from "./pages/Transcribe";
 
 export default function App() {
   return (
     <ErrorBoundary>
       <Switch>
         <Route path="/" component={Home} />
+        <Route path="/transcribe" component={Transcribe} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>

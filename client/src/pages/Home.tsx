@@ -136,6 +136,9 @@ export default function Home() {
             <a href="#about" onClick={() => setMenuOpen(false)}>
               About Me
             </a>
+            <a href="/transcribe" onClick={() => setMenuOpen(false)}>
+              Speech to text
+            </a>
             <a
               className="nav-cta"
               href="#contact"

@@ -15,15 +15,23 @@ await build({
   format: "esm",
   packages: "external",
   jsx: "automatic",
+  loader: { ".css": "empty" },
   tsconfig: path.join(root, "tsconfig.json"),
 });
-const { render } = await import(pathToFileURL(output).href);
-const filename = path.join(root, "dist/public/index.html");
-const html = await readFile(filename, "utf8");
-if (!html.includes('<div id="root"></div>'))
+const { render, applyPageMetadata } = await import(pathToFileURL(output).href);
+const publicDir = path.join(root, "dist/public");
+const template = await readFile(path.join(publicDir, "index.html"), "utf8");
+if (!template.includes('<div id="root"></div>')) {
   throw new Error("Cannot locate portfolio mount point");
-await writeFile(
-  filename,
-  html.replace('<div id="root"></div>', `<div id="root">${render()}</div>`)
-);
-console.log("Prerendered portfolio content into published HTML.");
+}
+for (const route of ["/", "/transcribe"]) {
+  const directory =
+    route === "/" ? publicDir : path.join(publicDir, route.slice(1));
+  await mkdir(directory, { recursive: true });
+  const html = applyPageMetadata(template, route).replace(
+    '<div id="root"></div>',
+    `<div id="root">${render(route)}</div>`
+  );
+  await writeFile(path.join(directory, "index.html"), html);
+  console.log(`Prerendered ${route} into published HTML.`);
+}
